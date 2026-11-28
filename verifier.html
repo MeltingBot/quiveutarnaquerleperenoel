@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qui veut arnaquer le Père Noël ?</title>
+<link rel="icon" href="logo.webp">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 2rem 1rem;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem;
+    background: #13204a; color: #fff;
+    font: 17px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  img { width: min(320px, 80vw); height: auto; }
+  form { display: flex; gap: .5rem; width: min(420px, 100%); }
+  input {
+    flex: 1; min-width: 0; padding: .8rem 1rem;
+    border: 3px solid #fff; border-radius: 12px; background: #fff; color: #13204a;
+    font: 600 1.05rem ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; text-transform: uppercase;
+  }
+  input::placeholder { color: #9aa3bd; }
+  input:focus { outline: 3px solid #f6c90e; outline-offset: 2px; }
+  button {
+    padding: .8rem 1.2rem; border: 3px solid #fff; border-radius: 12px;
+    background: #d6282b; color: #fff; font: 700 1rem system-ui, sans-serif; cursor: pointer;
+  }
+  button:disabled { opacity: .6; cursor: wait; }
+  #result { min-height: 1.5em; margin: 0; font-weight: 700; }
+  .ok { color: #7ee08f; }
+  .ko { color: #ffb4b4; }
+</style>
+</head>
+<body>
+  <img src="logo.webp" alt="ZeroNeurone, édition de Noël">
+  <form id="f" autocomplete="off">
+    <input id="flag" placeholder="PN-00000-SECRET" aria-label="Flag" spellcheck="false" required>
+    <button id="go" type="submit">Vérifier</button>
+  </form>
+  <p id="result" role="status" aria-live="polite"></p>
+<script>
+  const SALT = "6d3d1fa3eab144ac919806e67669d3d2";
+  const HASH = "570722fb71023ba90dabceb8fc069a50abe04035e62505a0827f60af67f0ad85";
+  const ITERATIONS = 1000000;
+  const FORMAT = /^PN-\d{5}-[A-Z0-9]+$/;
+
+  const hexToBytes = h => new Uint8Array(h.match(/../g).map(b => parseInt(b, 16)));
+  const bytesToHex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+
+  async function pbkdf2(text) {
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(text), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits(
+      { name: "PBKDF2", hash: "SHA-256", salt: hexToBytes(SALT), iterations: ITERATIONS }, key, 256);
+    return bytesToHex(bits);
+  }
+
+  const form = document.getElementById("f"), input = document.getElementById("flag"),
+        button = document.getElementById("go"), result = document.getElementById("result");
+
+  function show(text, cls) { result.textContent = text; result.className = cls || ""; }
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const flag = input.value.trim().toUpperCase().replace(/\s+/g, "");
+    if (!FORMAT.test(flag)) return show("Format : PN-00000-SECRET", "ko");
+    if (!window.crypto?.subtle) return show("Navigateur non compatible.", "ko");
+    button.disabled = true;
+    show("…");
+    const ok = (await pbkdf2(flag)) === HASH;
+    button.disabled = false;
+    show(ok ? "Bravo, tricheur démasqué !" : "Raté.", ok ? "ok" : "ko");
+  });
+</script>
+</body>
+</html>
