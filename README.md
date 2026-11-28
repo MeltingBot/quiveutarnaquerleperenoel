@@ -46,7 +46,7 @@ La [documentation utilisateur](https://doc.zeroneurone.com) détaille chacune de
 
 ## Vérifier son flag
 
-Ouvrez [`verifier.html`](verifier.html) dans votre navigateur et tapez votre flag. La vérification se fait sur votre machine : le flag n'est envoyé nulle part, et personne ne sait qui a joué ni qui a trouvé.
+Ouvrez [la page de vérification](https://meltingbot.github.io/quiveutarnaquerleperenoel/verifier.html) dans votre navigateur et tapez votre flag. La vérification se fait sur votre machine : le flag n'est envoyé nulle part, et personne ne sait qui a joué ni qui a trouvé.
 
 ## Fair-play
 
